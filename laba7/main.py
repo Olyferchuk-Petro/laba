@@ -16,6 +16,6 @@ def start(message):
 def echo(message): 
     bot.send_message(message.chat.id, message.text) 
  
-if name == "main": 
+if __name__ == "__main__": 
     print("Бот запущений") 
     bot.infinity_polling()
