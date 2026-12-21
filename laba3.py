@@ -1,90 +1,101 @@
-# item: [name, price, stock, in_cart]
-products = [
-    ["Ноутбук", 33000, 5, 0],
-    ["Чайник", 2500, 10, 0],
-    ["Планшет", 12999, 7, 0],
-    ["Холодильник", 50000, 4, 0],
-    ["Телефон", 68000, 3, 0],
-]
+# Ціни в копійках. Код товару однаковий у всіх трьох словниках.
+catalog = {
+    "N1": {"name": "Блокнот", "cents": 4250},
+    "P2": {"name": "Олівець", "cents": 800},
+    "G3": {"name": "Гумка", "cents": 805},
+    "R4": {"name": "Ручка", "cents": 1550}
+}
+stock = {"N1": 3, "P2": 5, "G3": 4, "R4": 2}
+cart = {}
+
+
+def money(cents):
+    uah, kop = divmod(cents, 100)
+    return f"{uah}.{kop:02d}грн"
 
 
 def show_catalog():
-    for i in range(len(products)):
-        item = products[i]
-        print(i + 1, item[0], item[1], "грн, залишок:", item[2])
+    # lambda бере ціну товару для сортування.
+    for code, item in sorted(catalog.items(), key=lambda row: row[1]["cents"]):
+        print(code, item["name"], money(item["cents"]))
 
 
-def show_cart():
+def add_one(code, stock, cart):
+    if code not in stock:
+        return "Невідомий код."
+    count = cart.get(code, 0)
+    if count >= stock[code]:
+        return "Більше немає на складі."
+    cart[code] = count + 1
+    return "Додано одну штуку."
+
+
+def remove_one(code, cart):
+    if code not in cart:
+        return "Такого товару в кошику немає."
+    cart[code] -= 1
+    if cart[code] == 0:
+        del cart[code]
+    return "Видалено одну штуку."
+
+
+def show_cart(cart, catalog):
     total = 0
-    for item in products:
-        if item[3] > 0:
-            print(item[0], item[1], "грн,", item[3], "шт.")
-            total += item[1] * item[3]
-    print("разом:", total, "грн")
+    for code, count in cart.items():
+        item = catalog[code]
+        cost = item["cents"] * count
+        print(code, item["name"], count, "шт.", money(cost))
+        total += cost
+    print("Разом:", money(total))
+    return total
 
 
-def add_to_cart():
-    show_catalog()
-    item_number = int(input("номер товару: "))
-    qty = int(input("кількість: "))
-    item = products[item_number - 1]
-    if 0 < qty <= item[2] - item[3]:
-        item[3] += qty
-    else:
-        print("неправильна кількість")
+def checkout(cart, stock):
+    if not cart:
+        return "Кошик порожній."
+    # Спочатку перевіряємо весь кошик, потім списуємо товари.
+    for code, count in cart.items():
+        if count <= 0 or count > stock.get(code, 0):
+            return "Перевір кількість товару " + code
+    for code, count in cart.items():
+        stock[code] -= count
+    cart.clear()
+    return "Дякуємо за покупку!"
 
 
-def remove_from_cart():
-    show_cart()
-    item_number = int(input("номер товару з каталогу: "))
-    qty = int(input("кількість: "))
-    item = products[item_number - 1]
-    item[3] = max(0, item[3] - qty)
-
-
-def checkout():
-    show_cart()
-    if input("купити? (так/ні): ") == "так":
-        for item in products:
-            item[2] -= item[3]
-            item[3] = 0
-        print("покупку здійснено")
-
-
-def admin():
-    login = input("логін: ")
-    password = input("пароль: ")
-    if login == "boss" and password == "729154":
-        for item in products:
-            print(item[0], "-", item[2], "шт.")
-    else:
-        print("неправильний логін або пароль")
+def admin_view(stock, catalog):
+    login = input("Логін: ")
+    password = input("Пароль: ")
+    if login != "admin" or password != "demo":
+        print("Неправильний логін або пароль.")
+        return
+    for code in sorted(stock, key=lambda code: catalog[code]["name"]):
+        print(code, catalog[code]["name"], stock[code], "шт.")
 
 
 while True:
-    print("\n1 каталог")
-    print("2 додати в кошик")
-    print("3 кошик")
-    print("4 видалити з кошика")
-    print("5 купити")
-    print("6 адмін")
-    print("0 вийти")
-    choice = input("ваш вибір: ")
+    print("\n1. Каталог    2. Додати    3. Видалити    4. Кошик")
+    print("5. Купити     6. Адміністратор    0. Вихід")
+    action = input("Обери дію: ").strip()
 
-    if choice == "1":
-        show_catalog()
-    elif choice == "2":
-        add_to_cart()
-    elif choice == "3":
-        show_cart()
-    elif choice == "4":
-        remove_from_cart()
-    elif choice == "5":
-        checkout()
-    elif choice == "6":
-        admin()
-    elif choice == "0":
+    if action == "0":
         break
+    elif action == "1":
+        show_catalog()
+    elif action == "2":
+        code = input("Код товару: ").strip().upper()
+        print(add_one(code, stock, cart))
+    elif action == "3":
+        code = input("Код товару: ").strip().upper()
+        print(remove_one(code, cart))
+    elif action == "4":
+        show_cart(cart, catalog)
+    elif action == "5":
+        show_cart(cart, catalog)
+        if cart and input("Підтвердити покупку? (так/ні): ").strip().lower() != "так":
+            print("Покупку скасовано. Товари залишилися в кошику.")
+        else:
+            print(checkout(cart, stock))
+    elif action == "6":
+        admin_view(stock, catalog)
     else:
-        print("невірний вибір")
-
