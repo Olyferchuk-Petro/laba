@@ -99,3 +99,4 @@ while True:
     elif action == "6":
         admin_view(stock, catalog)
     else:
+        print("Введи цифру від 0 до 6.")
