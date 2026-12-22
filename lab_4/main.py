@@ -1,45 +1,47 @@
-"""Точка входу для Лабораторної роботи 4: запуск усіх 15 модулів демонстрації бібліотек."""
-
-from builtin_01_math import demo_math
-from builtin_02_time import demo_time
-from builtin_03_itertools import demo_itertools
-from builtin_04_sys import demo_sys
-from builtin_05_zlib import demo_zlib
-from ext_01_colorama import demo_colorama
-from ext_02_pyfiglet import demo_pyfiglet
-from ext_03_tabulate import demo_tabulate
-from ext_04_faker import demo_faker
-from ext_05_humanize import demo_humanize
-from ext_06_emoji import demo_emoji
-from ext_07_qrcode import demo_qrcode
-from ext_08_bs4 import demo_beautifulsoup
-from ext_09_yaml import demo_pyyaml
-from ext_10_rich import demo_rich
+import math_математика
+import random_випадкові_числа
+import statistics_статистика
+import calendar_календар
+import datetime_дата_і_час
+import emoji_смайлики
+import qrcode_QR_коди
+import colorama_кольори
+import tabulate_таблиці
+import faker_вигадані_дані
+import humanize_зручні_числа
+import fontTools_шрифти
+import docx_документи_Word
+import requests_запити_до_сайтів
+import pygame_ігри
 
 
-def main() -> None:
-    """Послідовно запускає функції демонстрації 10 сторонніх та 5 вбудованих бібліотек."""
-    tasks = [
-        ("1. [Зовнішня] colorama", demo_colorama),
-        ("2. [Зовнішня] pyfiglet", demo_pyfiglet),
-        ("3. [Зовнішня] tabulate", demo_tabulate),
-        ("4. [Зовнішня] faker", demo_faker),
-        ("5. [Зовнішня] humanize", demo_humanize),
-        ("6. [Зовнішня] emoji", demo_emoji),
-        ("7. [Зовнішня] qrcode", demo_qrcode),
-        ("8. [Зовнішня] beautifulsoup4", demo_beautifulsoup),
-        ("9. [Зовнішня] pyyaml", demo_pyyaml),
-        ("10. [Зовнішня] rich", demo_rich),
-        ("11. [Вбудована] math", demo_math),
-        ("12. [Вбудована] time", demo_time),
-        ("13. [Вбудована] itertools", demo_itertools),
-        ("14. [Вбудована] sys", demo_sys),
-        ("15. [Вбудована] zlib", demo_zlib),
+def main():
+    demos = [
+        # 5 стандартних модулів Python
+        ("math — Математика. Корінь із 81", math_математика.run),
+        ("random — Випадкові числа. Кидок кубика", random_випадкові_числа.run),
+        ("statistics — Статистика. Середня оцінка з 8, 10 і 12", statistics_статистика.run),
+        ("calendar — Календар. Днів у лютому 2024 року", calendar_календар.run),
+        ("datetime — Дата й час. Дата у форматі день.місяць.рік", datetime_дата_і_час.run),
+        # 10 сторонніх бібліотек
+        ("emoji — Рахує смайлики в тексті", emoji_смайлики.run),
+        ("qrcode — Створення QR-кодів. Розмір коду для слова Python", qrcode_QR_коди.run),
+        ("colorama — Кольоровий текст у консолі", colorama_кольори.run),
+        ("tabulate — Виведення даних у таблиці", tabulate_таблиці.run),
+        ("faker — Вигадані дані для тестів. Приклад імені", faker_вигадані_дані.run),
+        ("humanize — Числа у зручному для людей вигляді. 1500000 байтів", humanize_зручні_числа.run),
+        ("fontTools — Робота зі шрифтами. Символ із назвою question", fontTools_шрифти.run),
+        ("python-docx — Документи Word. Текст першого абзацу", docx_документи_Word.run),
+        ("requests — Запити до сайтів. Підготовлена адреса пошуку", requests_запити_до_сайтів.run),
+        ("pygame-ce — Ігри. Чи перетинаються гравець і монета", pygame_ігри.run),
     ]
 
-    for title, func in tasks:
-        print(f"\n=== {title} ===")
-        func()
+    for i, (title, run) in enumerate(demos, 1):
+        if i == 1:
+            print("\n5 стандартних модулів Python")
+        if i == 6:
+            print("\n10 сторонніх бібліотек")
+        print(title, run(), sep=": ")
 
 
 if __name__ == "__main__":
